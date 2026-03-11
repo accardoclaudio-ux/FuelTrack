@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FuelTrack Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --card: #161b24;
+  --card2: #1c2330;
+  --border: #2a3344;
+  --accent-gpl: #4fc3f7;
+  --accent-fuel: #f5a623;
+  --accent-green: #56e39f;
+  --accent-trip: #c084fc;
+  --text: #e8edf5;
+  --text-dim: #7a8aa0;
+  --red: #ff5c5c;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;overflow-x:hidden;}
+
+/* ===== HEADER ===== */
+.header{background:linear-gradient(160deg,#0d0f14,#161b24);padding:18px 16px 0;position:relative;overflow:hidden;flex-shrink:0;}
+.header::after{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(79,195,247,.12),transparent 70%);border-radius:50%;pointer-events:none;}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.logo{width:38px;height:38px;background:linear-gradient(135deg,#4fc3f7,#0288d1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px rgba(79,195,247,.35);flex-shrink:0;}
+.app-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;letter-spacing:2px;text-transform:uppercase;}
+.app-sub{font-size:10px;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase;}
+.drive-btn{background:rgba(79,195,247,.1);border:1px solid rgba(79,195,247,.25);border-radius:8px;padding:7px 12px;color:var(--accent-gpl);font-size:11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.drive-btn.connected{background:rgba(86,227,159,.1);border-color:rgba(86,227,159,.3);color:var(--accent-green);}
+.drive-btn:active{transform:scale(.96);}
+
+/* ===== NAV TABS ===== */
+.nav-tabs{display:flex;border-bottom:2px solid var(--border);gap:0;}
+.nav-tab{flex:1;padding:11px 4px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.nav-tab .tab-ico{font-size:16px;}
+.nav-tab.active-gpl{color:var(--accent-gpl);border-bottom-color:var(--accent-gpl);}
+.nav-tab.active-benz{color:var(--accent-fuel);border-bottom-color:var(--accent-fuel);}
+.nav-tab.active-trip{color:var(--accent-trip);border-bottom-color:var(--accent-trip);}
+.nav-tab.active-hist{color:var(--accent-green);border-bottom-color:var(--accent-green);}
+
+/* ===== CONTENT ===== */
+.content{padding:18px 16px 110px;overflow-y:auto;}
+.panel{display:none;}.panel.active{display:block;}
+
+/* ===== SECTION LABEL ===== */
+.slabel{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin:20px 0 10px;}
+.slabel:first-child{margin-top:4px;}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+
+/* ===== KM ROW ===== */
+.km-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.km-field label{font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.opt-badge{font-size:9px;background:rgba(122,138,160,.2);color:var(--text-dim);padding:1px 5px;border-radius:4px;margin-left:3px;}
+.km-wrap{position:relative;}
+.km-wrap input{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;padding:11px 38px 11px 12px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.km-wrap input:focus{border-color:var(--accent-gpl);}
+.km-wrap .ubadge{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text-dim);font-weight:600;letter-spacing:1px;}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+
+/* ===== TOGGLE ===== */
+.toggle-row{display:flex;background:var(--card2);border-radius:10px;padding:3px;margin-bottom:14px;gap:3px;}
+.toggle-btn{flex:1;padding:8px;text-align:center;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);cursor:pointer;transition:all .2s;}
+.toggle-btn.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+
+/* ===== SPINNER ===== */
+.sfield{margin-bottom:13px;}
+.sfield label{font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px;}
+.swrap{display:flex;align-items:center;background:var(--card2);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s;}
+.swrap:focus-within{border-color:var(--accent-gpl);}
+.swrap.benz:focus-within{border-color:var(--accent-fuel);}
+.swrap.trip:focus-within{border-color:var(--accent-trip);}
+.sbtn{width:46px;height:50px;background:transparent;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;-webkit-tap-highlight-color:transparent;user-select:none;}
+.sbtn:active{background:rgba(255,255,255,.05);color:var(--text);}
+.sinput{flex:1;background:transparent;border:none;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;text-align:center;outline:none;width:100%;min-width:0;-webkit-appearance:none;padding:11px 0;}
+.sunit{font-size:11px;color:var(--text-dim);padding-right:12px;font-weight:500;flex-shrink:0;}
+
+/* ===== TANK INFO ===== */
+.tank-info{display:flex;justify-content:space-between;background:rgba(0,0,0,.2);border-radius:8px;padding:7px 12px;margin-top:7px;font-size:11px;color:var(--text-dim);}
+.tank-info span{font-weight:600;color:var(--text);}
+
+/* ===== CALC BTN ===== */
+.calc-btn{width:100%;padding:17px;border:none;border-radius:14px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:6px;-webkit-tap-highlight-color:transparent;}
+.calc-btn.gpl{background:linear-gradient(135deg,#4fc3f7,#0288d1);color:#0d0f14;box-shadow:0 6px 24px rgba(79,195,247,.3);}
+.calc-btn.benz{background:linear-gradient(135deg,#f5a623,#e8850a);color:#0d0f14;box-shadow:0 6px 24px rgba(245,166,35,.3);}
+.calc-btn.trip{background:linear-gradient(135deg,#c084fc,#9333ea);color:#0d0f14;box-shadow:0 6px 24px rgba(192,132,252,.3);}
+.calc-btn:active{transform:scale(.97);box-shadow:none;}
+
+/* ===== RESULTS ===== */
+.rcard{background:linear-gradient(135deg,var(--card),#1a2030);border:1px solid var(--border);border-radius:20px;padding:20px 16px;margin-top:18px;position:relative;overflow:hidden;}
+.rcard::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;opacity:.08;}
+.rcard.gpl-r::before{background:radial-gradient(circle,var(--accent-gpl),transparent);}
+.rcard.benz-r::before{background:radial-gradient(circle,var(--accent-fuel),transparent);}
+.rcard.trip-r::before{background:radial-gradient(circle,var(--accent-trip),transparent);}
+.rheader{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
+.main-val{text-align:center;padding:14px 0 18px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.main-val .v{font-family:'Barlow Condensed',sans-serif;font-size:68px;font-weight:900;line-height:1;letter-spacing:-2px;}
+.main-val .u{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;}
+.main-val .lbl{font-size:11px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.sitem{background:rgba(0,0,0,.25);border-radius:12px;padding:11px 13px;}
+.sitem .sl{font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.sitem .sv{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;}
+.sitem .su{font-size:10px;color:var(--text-dim);margin-left:2px;}
+.c-gpl{color:var(--accent-gpl);}
+.c-benz{color:var(--accent-fuel);}
+.c-green{color:var(--accent-green);}
+.c-trip{color:var(--accent-trip);}
+
+/* ===== TANK BAR ===== */
+.tsec{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+.tlbl{font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.tbar-wrap{background:rgba(0,0,0,.3);border-radius:8px;height:9px;overflow:hidden;margin-bottom:4px;}
+.tbar-fill{height:100%;border-radius:8px;transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.tf-gpl{background:linear-gradient(90deg,#0288d1,#4fc3f7,#b3e5fc);}
+.tf-benz{background:linear-gradient(90deg,#e8850a,#f5a623,#ffd166);}
+.tpct{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;text-align:right;}
+
+/* ===== TRIP PLANNER ===== */
+.route-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+.route-input-wrap{position:relative;margin-bottom:10px;}
+.route-input-wrap input{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;padding:12px 14px 12px 40px;outline:none;transition:border-color .2s;}
+.route-input-wrap input:focus{border-color:var(--accent-trip);}
+.route-input-wrap .rico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;}
+.route-sep{text-align:center;color:var(--text-dim);font-size:18px;margin:2px 0;}
+
+.car-search-wrap{display:flex;gap:8px;align-items:flex-end;}
+.car-search-wrap input{flex:1;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:12px 14px;outline:none;transition:border-color .2s;}
+.car-search-wrap input:focus{border-color:var(--accent-trip);}
+.car-search-btn{background:linear-gradient(135deg,#c084fc,#9333ea);border:none;border-radius:10px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:12px 14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.car-search-btn:active{transform:scale(.96);}
+
+.car-result{background:rgba(192,132,252,.08);border:1px solid rgba(192,132,252,.2);border-radius:12px;padding:13px;margin-top:10px;display:none;}
+.car-result.visible{display:block;}
+.car-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--accent-trip);margin-bottom:8px;}
+.car-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.car-stat{background:rgba(0,0,0,.25);border-radius:8px;padding:8px 10px;text-align:center;}
+.car-stat .csv{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;}
+.car-stat .csl{font-size:9px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.car-loading{text-align:center;padding:16px;color:var(--text-dim);font-size:13px;display:none;}
+.car-loading.visible{display:block;}
+
+.hint{font-size:11px;color:var(--text-dim);margin-top:6px;padding-left:2px;line-height:1.5;}
+
+/* ===== TRIP RESULTS ===== */
+.trip-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.trip-block{border-radius:14px;padding:14px;}
+.trip-block.gpl-b{background:rgba(79,195,247,.08);border:1px solid rgba(79,195,247,.2);}
+.trip-block.benz-b{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);}
+.trip-block .tb-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.trip-block .tb-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;line-height:1;}
+.trip-block .tb-unit{font-size:11px;color:var(--text-dim);}
+
+/* ===== HISTORY ===== */
+.hist-empty{text-align:center;padding:50px 20px;color:var(--text-dim);}
+.hist-empty .eico{font-size:48px;opacity:.35;margin-bottom:12px;}
+.hist-empty p{font-size:13px;line-height:1.6;max-width:220px;margin:0 auto;}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.hist-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.hist-dot.gpl{background:var(--accent-gpl);}
+.hist-dot.benzina{background:var(--accent-fuel);}
+.hist-info{flex:1;min-width:0;}
+.hist-date{font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:3px;}
+.hist-main{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;}
+.hist-sub{font-size:11px;color:var(--text-dim);margin-top:1px;}
+.hist-cost{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--accent-green);flex-shrink:0;}
+.hist-del{background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;padding:4px;-webkit-tap-highlight-color:transparent;flex-shrink:0;}
+.hist-date-btn{background:none;border:none;color:var(--text-dim);font-size:11px;letter-spacing:1px;cursor:pointer;padding:0;text-decoration:underline dotted;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;}
+.hist-date-btn:active{color:var(--text);}
+.date-edit-wrap{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.date-input{background:var(--card2);border:1.5px solid var(--accent-gpl);border-radius:7px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;padding:4px 8px;outline:none;width:120px;-webkit-appearance:none;}
+.date-save-btn{background:var(--accent-green);border:none;border-radius:7px;color:#0d0f14;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;-webkit-tap-highlight-color:transparent;}
+.date-cancel-btn{background:none;border:none;color:var(--text-dim);font-size:16px;cursor:pointer;padding:2px 4px;}
+
+.hist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.hist-count{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;}
+.clear-all-btn{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.2);border-radius:8px;padding:6px 12px;color:var(--red);font-size:11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;cursor:pointer;}
+
+/* ===== DRIVE STATUS ===== */
+.drive-status{background:rgba(86,227,159,.06);border:1px solid rgba(86,227,159,.15);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;display:none;}
+.drive-status.visible{display:flex;}
+.drive-status .ds-ico{font-size:20px;flex-shrink:0;}
+.drive-status .ds-text{font-size:12px;color:var(--text-dim);line-height:1.4;}
+.drive-status .ds-text strong{color:var(--accent-green);display:block;font-size:13px;}
+
+/* ===== RESET ===== */
+.reset-link{text-align:center;margin-top:12px;}
+.reset-link button{background:none;border:none;color:var(--text-dim);font-size:12px;letter-spacing:1px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+
+/* ===== ERROR ===== */
+.err-box{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.3);border-radius:14px;padding:16px;margin-top:12px;color:var(--red);font-size:13px;text-align:center;}
+
+/* ===== SAVE TOAST ===== */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent-green);color:#0d0f14;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;padding:12px 24px;border-radius:30px;opacity:0;transition:all .3s;pointer-events:none;z-index:100;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.rcard{animation:fadeUp .3s ease both;}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-row">
+    <div class="brand">
+      <div class="logo">⛽</div>
+      <div>
+        <div class="app-title">FuelTrack</div>
+        <div class="app-sub">Consumi &amp; Viaggi</div>
+      </div>
+    </div>
+    <button class="drive-btn" id="drive-btn" onclick="toggleDrive()">☁ Drive</button>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active-gpl" id="tab-gpl" onclick="switchTab('gpl')"><span class="tab-ico">🔵</span>GPL</div>
+    <div class="nav-tab" id="tab-benzina" onclick="switchTab('benzina')"><span class="tab-ico">🟠</span>Benz.</div>
+    <div class="nav-tab" id="tab-trip" onclick="switchTab('trip')"><span class="tab-ico">🗺</span>Viaggio</div>
+    <div class="nav-tab" id="tab-hist" onclick="switchTab('hist')"><span class="tab-ico">📋</span>Storico</div>
+  </div>
+</div>
+
+<div class="content" id="main-content">
+
+  <!-- ========== GPL PANEL ========== -->
+  <div class="panel active" id="panel-gpl">
+
+    <div class="slabel">Chilometri</div>
+    <div class="card">
+      <div class="km-row">
+        <div class="km-field">
+          <label>KM attuali</label>
+          <div class="km-wrap">
+            <input type="number" id="gpl-km-att" placeholder="85420" inputmode="numeric">
+            <span class="ubage">km</span>
+          </div>
+        </div>
+        <div class="km-field">
+          <label>KM percorsi <span class="opt-badge">opz.</span></label>
+          <div class="km-wrap">
+            <input type="number" id="gpl-km-perc" placeholder="350" inputmode="numeric">
+            <span class="ubage">km</span>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Lascia vuoti i KM percorsi se non li conosci: calcoleremo solo il costo del rifornimento.</div>
+    </div>
+
+    <div class="slabel" style="color:var(--accent-gpl)">🔵 GPL — Serbatoio 27L</div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-btn active" id="tg-g-litri" onclick="setTgl('gpl','litri')">🔢 Litri</div>
+        <div class="toggle-btn" id="tg-g-importo" onclick="setTgl('gpl','importo')">💶 Importo €</div>
+      </div>
+      <div class="sfield" id="fg-litri">
+        <label>Litri riforniti</label>
+        <div class="swrap" id="sw-g-litri">
+          <button class="sbtn" ontouchstart="startSpin('g-litri',-0.5)" ontouchend="stopSpin()" onclick="spin('g-litri',-0.5)">−</button>
+          <input class="sinput" type="number" id="g-litri" value="20.0" step="0.5" min="0" max="27" inputmode="decimal" oninput="syncL('gpl')">
+          <span class="sunit">litri</span>
+          <button class="sbtn" ontouchstart="startSpin('g-litri',0.5)" ontouchend="stopSpin()" onclick="spin('g-litri',0.5)">+</button>
+        </div>
+        <div class="tank-info">Serbatoio <span>27L</span> — rimanenti: <span id="g-rem">7.0 L</span></div>
+      </div>
+      <div class="sfield" id="fg-importo" style="display:none">
+        <label>Importo pagato (€)</label>
+        <div class="swrap">
+          <button class="sbtn" ontouchstart="startSpin('g-imp',-1)" ontouchend="stopSpin()" onclick="spin('g-imp',-1)">−</button>
+          <input class="sinput" type="number" id="g-imp" value="14.00" step="1" min="0" inputmode="decimal" oninput="syncI('gpl')">
+          <span class="sunit">€</span>
+          <button class="sbtn" ontouchstart="startSpin('g-imp',1)" ontouchend="stopSpin()" onclick="spin('g-imp',1)">+</button>
+        </div>
+      </div>
+      <div class="sfield">
+        <label>Prezzo al litro (€/L)</label>
+        <div class="swrap">
+          <button class="sbtn" ontouchstart="startSpin('g-prez',-0.001)" ontouchend="stopSpin()" onclick="spin('g-prez',-0.001)">−</button>
+          <input class="sinput" type="number" id="g-prez" value="0.720" step="0.001" min="0" inputmode="decimal" oninput="syncP('gpl')" placeholder="0.720">
+          <span class="sunit">€/L</span>
+          <button class="sbtn" ontouchstart="startSpin('g-prez',0.001)" ontouchend="stopSpin()" onclick="spin('g-prez',0.001)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn gpl" onclick="calcFuel('gpl')">⚡ Calcola GPL</button>
+    <div id="res-gpl"></div>
+    <div class="reset-link"><button onclick="resetPanel('gpl')">↺ Azzera</button></div>
+  </div>
+
+  <!-- ========== BENZINA PANEL ========== -->
+  <div class="panel" id="panel-benzina">
+    <div class="slabel">Chilometri</div>
+    <div class="card">
+      <div class="km-row">
+        <div class="km-field">
+          <label>KM attuali</label>
+          <div class="km-wrap">
+            <input type="number" id="b-km-att" placeholder="85420" inputmode="numeric">
+            <span class="ubage">km</span>
+          </div>
+        </div>
+        <div class="km-field">
+          <label>KM percorsi <span class="opt-badge">opz.</span></label>
+          <div class="km-wrap">
+            <input type="number" id="b-km-perc" placeholder="350" inputmode="numeric">
+            <span class="ubage">km</span>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Lascia vuoti i KM percorsi se non li conosci.</div>
+    </div>
+
+    <div class="slabel" style="color:var(--accent-fuel)">🟠 Benzina — Serbatoio 33L</div>
+    <div class="card">
+      <div class="toggle-row">
+        <div class="toggle-btn active" id="tg-b-litri" onclick="setTgl('benz','litri')">🔢 Litri</div>
+        <div class="toggle-btn" id="tg-b-importo" onclick="setTgl('benz','importo')">💶 Importo €</div>
+      </div>
+      <div class="sfield" id="fb-litri">
+        <label>Litri riforniti</label>
+        <div class="swrap benz">
+          <button class="sbtn" ontouchstart="startSpin('b-litri',-0.5)" ontouchend="stopSpin()" onclick="spin('b-litri',-0.5)">−</button>
+          <input class="sinput" type="number" id="b-litri" value="20.0" step="0.5" min="0" max="33" inputmode="decimal" oninput="syncL('benz')">
+          <span class="sunit">litri</span>
+          <button class="sbtn" ontouchstart="startSpin('b-litri',0.5)" ontouchend="stopSpin()" onclick="spin('b-litri',0.5)">+</button>
+        </div>
+        <div class="tank-info">Serbatoio <span>33L</span> — rimanenti: <span id="b-rem">13.0 L</span></div>
+      </div>
+      <div class="sfield" id="fb-importo" style="display:none">
+        <label>Importo pagato (€)</label>
+        <div class="swrap benz">
+          <button class="sbtn" ontouchstart="startSpin('b-imp',-1)" ontouchend="stopSpin()" onclick="spin('b-imp',-1)">−</button>
+          <input class="sinput" type="number" id="b-imp" value="30.00" step="1" min="0" inputmode="decimal" oninput="syncI('benz')">
+          <span class="sunit">€</span>
+          <button class="sbtn" ontouchstart="startSpin('b-imp',1)" ontouchend="stopSpin()" onclick="spin('b-imp',1)">+</button>
+        </div>
+      </div>
+      <div class="sfield">
+        <label>Prezzo al litro (€/L)</label>
+        <div class="swrap benz">
+          <button class="sbtn" ontouchstart="startSpin('b-prez',-0.001)" ontouchend="stopSpin()" onclick="spin('b-prez',-0.001)">−</button>
+          <input class="sinput" type="number" id="b-prez" value="1.799" step="0.001" min="0" inputmode="decimal" oninput="syncP('benz')">
+          <span class="sunit">€/L</span>
+          <button class="sbtn" ontouchstart="startSpin('b-prez',0.001)" ontouchend="stopSpin()" onclick="spin('b-prez',0.001)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn benz" onclick="calcFuel('benz')">⚡ Calcola Benzina</button>
+    <div id="res-benz"></div>
+    <div class="reset-link"><button onclick="resetPanel('benz')">↺ Azzera</button></div>
+  </div>
+
+  <!-- ========== TRIP PANEL ========== -->
+  <div class="panel" id="panel-trip">
+
+    <div class="slabel">La mia vettura</div>
+    <div class="card">
+      <div class="sfield" style="margin-bottom:0">
+        <label>Modello vettura</label>
+        <div class="car-search-wrap">
+          <input type="text" id="car-model" placeholder="es. Toyota Aygo 2018 bifuel GPL" value="Toyota Aygo 2018 bifuel GPL">
+          <button class="car-search-btn" onclick="searchCar()">🔍 Cerca</button>
+        </div>
+        <div class="hint">Inserisci marca, modello e anno per ottenere i consumi reali.</div>
+      </div>
+      <div class="car-loading" id="car-loading">🔄 Ricerca consumi in corso…</div>
+      <div class="car-result" id="car-result">
+        <div class="car-name" id="car-result-name"></div>
+        <div class="car-stats">
+          <div class="car-stat">
+            <div class="csv c-gpl" id="cr-gpl-cons">—</div>
+            <div class="csl">L/100km GPL</div>
+          </div>
+          <div class="car-stat">
+            <div class="csv c-benz" id="cr-benz-cons">—</div>
+            <div class="csl">L/100km Benz.</div>
+          </div>
+          <div class="car-stat">
+            <div class="csv c-trip" id="cr-gpl-pct">—</div>
+            <div class="csl">% su GPL</div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px" id="cr-note"></div>
+      </div>
+    </div>
+
+    <div class="slabel">Percorso</div>
+    <div class="route-card">
+      <div class="route-input-wrap">
+        <span class="rico">🟢</span>
+        <input type="text" id="trip-from" placeholder="Partenza (es. Pistoia)">
+      </div>
+      <div class="route-sep">↕</div>
+      <div class="route-input-wrap" style="margin-top:10px;margin-bottom:0">
+        <span class="rico">🔴</span>
+        <input type="text" id="trip-to" placeholder="Destinazione (es. Firenze)">
+      </div>
+      <div class="hint" style="margin-top:10px">Inserisci i km manualmente qui sotto se non usi le mappe.</div>
+    </div>
+
+    <div class="slabel">Parametri viaggio</div>
+    <div class="card">
+      <div class="sfield">
+        <label>Distanza (km)</label>
+        <div class="swrap trip">
+          <button class="sbtn" ontouchstart="startSpin('trip-km',-5)" ontouchend="stopSpin()" onclick="spin('trip-km',-5)">−</button>
+          <input class="sinput" type="number" id="trip-km" value="100" step="5" min="1" inputmode="numeric">
+          <span class="sunit">km</span>
+          <button class="sbtn" ontouchstart="startSpin('trip-km',5)" ontouchend="stopSpin()" onclick="spin('trip-km',5)">+</button>
+        </div>
+      </div>
+      <div class="sfield">
+        <label>Consumo GPL (L/100km)</label>
+        <div class="swrap trip">
+          <button class="sbtn" ontouchstart="startSpin('trip-gpl-cons',-0.1)" ontouchend="stopSpin()" onclick="spin('trip-gpl-cons',-0.1)">−</button>
+          <input class="sinput" type="number" id="trip-gpl-cons" value="7.5" step="0.1" min="1" inputmode="decimal">
+          <span class="sunit">L/100</span>
+          <button class="sbtn" ontouchstart="startSpin('trip-gpl-cons',0.1)" ontouchend="stopSpin()" onclick="spin('trip-gpl-cons',0.1)">+</button>
+        </div>
+      </div>
+      <div class="sfield">
+        <label>% percorso su GPL</label>
+        <div class="swrap trip">
+          <button class="sbtn" ontouchstart="startSpin('trip-gpl-pct',-5)" ontouchend="stopSpin()" onclick="spin('trip-gpl-pct',-5)">−</button>
+          <input class="sinput" type="number" id="trip-gpl-pct" value="85" step="5" min="0" max="100" inputmode="numeric">
+          <span class="sunit">%</span>
+          <button class="sbtn" ontouchstart="startSpin('trip-gpl-pct',5)" ontouchend="stopSpin()" onclick="spin('trip-gpl-pct',5)">+</button>
+        </div>
+        <div class="hint">Le auto bifuel GPL partono in benzina (avviamento) e passano al GPL. ~85% su GPL è tipico per ciclo misto.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="sfield" style="margin-bottom:0">
+          <label>Prezzo GPL (€/L)</label>
+          <div class="swrap trip">
+            <button class="sbtn" ontouchstart="startSpin('trip-gpl-prez',-0.001)" ontouchend="stopSpin()" onclick="spin('trip-gpl-prez',-0.001)">−</button>
+            <input class="sinput" type="number" id="trip-gpl-prez" value="0.720" step="0.001" min="0" inputmode="decimal" style="font-size:18px;">
+            <span class="sunit">€/L</span>
+            <button class="sbtn" ontouchstart="startSpin('trip-gpl-prez',0.001)" ontouchend="stopSpin()" onclick="spin('trip-gpl-prez',0.001)">+</button>
+          </div>
+        </div>
+        <div class="sfield" style="margin-bottom:0">
+          <label>Prezzo Benz. (€/L)</label>
+          <div class="swrap trip">
+            <button class="sbtn" ontouchstart="startSpin('trip-b-prez',-0.001)" ontouchend="stopSpin()" onclick="spin('trip-b-prez',-0.001)">−</button>
+            <input class="sinput" type="number" id="trip-b-prez" value="1.799" step="0.001" min="0" inputmode="decimal" style="font-size:18px;">
+            <span class="sunit">€/L</span>
+            <button class="sbtn" ontouchstart="startSpin('trip-b-prez',0.001)" ontouchend="stopSpin()" onclick="spin('trip-b-prez',0.001)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn trip" onclick="calcTrip()">🗺 Pianifica Viaggio</button>
+    <div id="res-trip"></div>
+    <div class="reset-link"><button onclick="resetTrip()">↺ Azzera viaggio</button></div>
+  </div>
+
+  <!-- ========== HISTORY PANEL ========== -->
+  <div class="panel" id="panel-hist">
+    <div class="drive-status" id="drive-status">
+      <div class="ds-ico">☁</div>
+      <div class="ds-text"><strong id="ds-label">Drive connesso</strong><span id="ds-sub">Dati sincronizzati</span></div>
+    </div>
+    <div class="hist-header">
+      <div class="hist-count" id="hist-count">0 rifornimenti</div>
+      <button class="clear-all-btn" onclick="clearAll()">🗑 Svuota</button>
+    </div>
+    <div id="hist-list"></div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const CLIENT_ID = '522433674352-5kmtu2n6idve7e14sruh4vs8cub77n33.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_FILE = 'fueltrack_storico.json';
+const TANK = { gpl: 27, benz: 33 };
+
+// ============================================================
+// STATE
+// ============================================================
+let tglMode = { gpl: 'litri', benz: 'litri' };
+let spinTimer = null, spinInterval = null;
+let driveConnected = false;
+let driveToken = null;
+let driveFileId = null;
+let history = JSON.parse(localStorage.getItem('ft_history') || '[]');
+let carData = null;
+
+// ============================================================
+// TAB SWITCH
+// ============================================================
+function switchTab(tab) {
+  ['gpl','benzina','trip','hist'].forEach(t => {
+    document.getElementById('panel-' + t).className = 'panel' + (t === tab ? ' active' : '');
+    const el = document.getElementById('tab-' + t);
+    el.className = 'nav-tab';
+    if (t === tab) {
+      if (t === 'gpl') el.className += ' active-gpl';
+      else if (t === 'benzina') el.className += ' active-benz';
+      else if (t === 'trip') el.className += ' active-trip';
+      else if (t === 'hist') el.className += ' active-hist';
+    }
+  });
+  if (tab === 'hist') renderHistory();
+}
+
+// ============================================================
+// TOGGLE LITRI/IMPORTO
+// ============================================================
+function setTgl(fuel, mode) {
+  tglMode[fuel] = mode;
+  const p = fuel === 'gpl' ? 'g' : 'b';
+  document.getElementById(`tg-${p}-litri`).className = 'toggle-btn' + (mode === 'litri' ? ' active' : '');
+  document.getElementById(`tg-${p}-importo`).className = 'toggle-btn' + (mode === 'importo' ? ' active' : '');
+  document.getElementById(`f${p}-litri`).style.display = mode === 'litri' ? '' : 'none';
+  document.getElementById(`f${p}-importo`).style.display = mode === 'importo' ? '' : 'none';
+}
+
+// ============================================================
+// SYNC
+// ============================================================
+function syncL(fuel) {
+  const p = fuel === 'gpl' ? 'g' : 'b';
+  const lit = parseFloat(document.getElementById(`${p}-litri`).value) || 0;
+  const prez = parseFloat(document.getElementById(`${p}-prez`).value) || 0;
+  if (prez > 0) document.getElementById(`${p}-imp`).value = (lit * prez).toFixed(2);
+  updateRem(fuel);
+}
+function syncI(fuel) {
+  const p = fuel === 'gpl' ? 'g' : 'b';
+  const imp = parseFloat(document.getElementById(`${p}-imp`).value) || 0;
+  const prez = parseFloat(document.getElementById(`${p}-prez`).value) || 0;
+  if (prez > 0) { document.getElementById(`${p}-litri`).value = (imp / prez).toFixed(1); updateRem(fuel); }
+}
+function syncP(fuel) {
+  if (tglMode[fuel] === 'litri') syncL(fuel); else syncI(fuel);
+}
+function updateRem(fuel) {
+  const p = fuel === 'gpl' ? 'g' : 'b';
+  const idSuffix = fuel === 'gpl' ? 'g-rem' : 'b-rem';
+  const lit = parseFloat(document.getElementById(`${p}-litri`).value) || 0;
+  const rem = Math.max(0, TANK[fuel === 'gpl' ? 'gpl' : 'benz'] - lit);
+  const el = document.getElementById(idSuffix);
+  if (el) el.textContent = rem.toFixed(1) + ' L';
+}
+
+// ============================================================
+// SPINNER
+// ============================================================
+function spin(id, delta) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let v = parseFloat(el.value) || 0;
+  v = Math.round((v + delta) * 10000) / 10000;
+  if (v < 0) v = 0;
+  const dec = Math.abs(delta) < 0.01 ? 3 : Math.abs(delta) < 1 ? 1 : 0;
+  el.value = v.toFixed(dec);
+  el.dispatchEvent(new Event('input'));
+}
+function startSpin(id, delta) {
+  spin(id, delta);
+  spinTimer = setTimeout(() => { spinInterval = setInterval(() => spin(id, delta), 80); }, 380);
+}
+function stopSpin() { clearTimeout(spinTimer); clearInterval(spinInterval); }
+
+// ============================================================
+// CALC FUEL
+// ============================================================
+function calcFuel(fuel) {
+  const isGpl = fuel === 'gpl';
+  const p = isGpl ? 'g' : 'b';
+  const color = isGpl ? 'c-gpl' : 'c-benz';
+  const barClass = isGpl ? 'tf-gpl' : 'tf-benz';
+  const rClass = isGpl ? 'gpl-r' : 'benz-r';
+  const fuelLabel = isGpl ? 'GPL' : 'Benzina';
+  const tankCap = isGpl ? 27 : 33;
+  const resId = isGpl ? 'res-gpl' : 'res-benz';
+
+  const kmAtt = parseFloat(document.getElementById(`${isGpl?'gpl':'b'}-km-att`).value) || 0;
+  const kmPerc = parseFloat(document.getElementById(`${isGpl?'gpl':'b'}-km-perc`).value) || 0;
+  const litri = parseFloat(document.getElementById(`${p}-litri`).value) || 0;
+  const prezzo = parseFloat(document.getElementById(`${p}-prez`).value) || 0;
+
+  if (litri <= 0) { showErr(resId, 'Inserisci i litri riforniti.'); return; }
+  if (prezzo <= 0) { showErr(resId, 'Inserisci il prezzo al litro.'); return; }
+
+  const importo = litri * prezzo;
+  const hasKm = kmPerc > 0;
+  const consL100 = hasKm ? (litri / kmPerc * 100) : null;
+  const kmPerL = hasKm ? (kmPerc / litri) : null;
+  const costKm = hasKm ? (importo / kmPerc) : null;
+  const fillPct = Math.min(100, (litri / tankCap) * 100);
+
+  let statsHtml = hasKm ? `
+    <div class="sgrid">
+      <div class="sitem"><div class="sl">Consumo</div><div class="sv ${color}">${consL100.toFixed(2)}<span class="su">L/100km</span></div></div>
+      <div class="sitem"><div class="sl">Percorrenza</div><div class="sv ${color}">${kmPerL.toFixed(2)}<span class="su">km/L</span></div></div>
+      <div class="sitem"><div class="sl">Costo/km</div><div class="sv c-green">${costKm.toFixed(3)}<span class="su">€/km</span></div></div>
+      <div class="sitem"><div class="sl">KM percorsi</div><div class="sv">${kmPerc.toFixed(0)}<span class="su">km</span></div></div>
+    </div>` : `<div class="hint" style="text-align:center;padding:10px 0">ℹ️ Inserisci i KM percorsi per calcolare L/100km</div>`;
+
+  const mainVal = hasKm ? consL100.toFixed(1) : litri.toFixed(1);
+  const mainUnit = hasKm ? 'L/100km' : 'litri';
+  const mainLbl = hasKm ? 'consumo medio' : 'riforniti';
+
+  document.getElementById(resId).innerHTML = `
+    <div class="rcard ${rClass}">
+      <div class="rheader">📊 Risultati ${fuelLabel}</div>
+      <div class="main-val">
+        <div class="v ${color}">${mainVal}</div>
+        <div class="u">${mainUnit}</div>
+        <div class="lbl">${mainLbl}</div>
+      </div>
+      ${statsHtml}
+      <div class="sgrid" style="margin-top:10px">
+        <div class="sitem"><div class="sl">Litri messi</div><div class="sv">${litri.toFixed(2)}<span class="su">L</span></div></div>
+        <div class="sitem"><div class="sl">Importo</div><div class="sv c-green">${importo.toFixed(2)}<span class="su">€</span></div></div>
+        <div class="sitem"><div class="sl">Prezzo/L</div><div class="sv">${prezzo.toFixed(3)}<span class="su">€/L</span></div></div>
+        <div class="sitem"><div class="sl">Pieno intero</div><div class="sv">${(tankCap*prezzo).toFixed(2)}<span class="su">€</span></div></div>
+      </div>
+      <div class="tsec">
+        <div class="tlbl">Livello rifornimento — ${litri.toFixed(1)}L su ${tankCap}L</div>
+        <div class="tbar-wrap"><div class="tbar-fill ${barClass}" id="tbar-${fuel}" style="width:0%"></div></div>
+        <div class="tpct ${color}">${fillPct.toFixed(0)}%</div>
+      </div>
+      <button class="calc-btn ${isGpl?'gpl':'benz'}" style="margin-top:14px" onclick="saveEntry('${fuel}',${litri},${prezzo},${importo},${kmPerc},${hasKm?consL100.toFixed(2):0})">
+        💾 Salva in Storico
+      </button>
+    </div>`;
+
+  setTimeout(() => { const b = document.getElementById(`tbar-${fuel}`); if(b) b.style.width = fillPct+'%'; }, 100);
+  setTimeout(() => { document.getElementById(resId).scrollIntoView({behavior:'smooth',block:'start'}); }, 150);
+}
+
+// ============================================================
+// CALC TRIP
+// ============================================================
+function calcTrip() {
+  const km = parseFloat(document.getElementById('trip-km').value) || 0;
+  const gplCons = parseFloat(document.getElementById('trip-gpl-cons').value) || 0;
+  const gplPct = parseFloat(document.getElementById('trip-gpl-pct').value) || 85;
+  const gplPrez = parseFloat(document.getElementById('trip-gpl-prez').value) || 0;
+  const bPrez = parseFloat(document.getElementById('trip-b-prez').value) || 0;
+  const from = document.getElementById('trip-from').value.trim();
+  const to = document.getElementById('trip-to').value.trim();
+
+  if (km <= 0) { showErr('res-trip', 'Inserisci la distanza in km.'); return; }
+  if (gplCons <= 0) { showErr('res-trip', 'Inserisci il consumo GPL.'); return; }
+
+  const benzPct = 100 - gplPct;
+  const kmGpl = km * (gplPct / 100);
+  const kmBenz = km * (benzPct / 100);
+
+  // Benzina: consumo circa 20-30% maggiore del GPL in L/100km
+  const benzCons = gplCons * 1.25;
+
+  const litriGpl = (kmGpl / 100) * gplCons;
+  const litriBenz = (kmBenz / 100) * benzCons;
+  const costoGpl = litriGpl * gplPrez;
+  const costoBenz = litriBenz * bPrez;
+  const costoTotale = costoGpl + costoBenz;
+  const costoKm = km > 0 ? costoTotale / km : 0;
+
+  // Autonomia serbatoi
+  const autGpl = gplCons > 0 ? (27 / gplCons * 100) : 0;
+  const soste = Math.ceil(km / autGpl) - 1;
+
+  const routeLabel = from && to ? `${from} → ${to}` : `Viaggio ${km} km`;
+
+  document.getElementById('res-trip').innerHTML = `
+    <div class="rcard trip-r">
+      <div class="rheader">🗺 ${routeLabel}</div>
+      <div class="main-val">
+        <div class="v c-trip">${costoTotale.toFixed(2)}</div>
+        <div class="u">€ totali</div>
+        <div class="lbl">costo carburante stimato</div>
+      </div>
+      <div class="trip-split">
+        <div class="trip-block gpl-b">
+          <div class="tb-lbl c-gpl">GPL ${gplPct.toFixed(0)}%</div>
+          <div class="tb-val c-gpl">${litriGpl.toFixed(1)}<span class="tb-unit"> L</span></div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px">${costoGpl.toFixed(2)} €</div>
+        </div>
+        <div class="trip-block benz-b">
+          <div class="tb-lbl c-benz">Benzina ${benzPct.toFixed(0)}%</div>
+          <div class="tb-val c-benz">${litriBenz.toFixed(1)}<span class="tb-unit"> L</span></div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px">${costoBenz.toFixed(2)} €</div>
+        </div>
+      </div>
+      <div class="sgrid">
+        <div class="sitem"><div class="sl">Costo/km</div><div class="sv c-green">${costoKm.toFixed(3)}<span class="su">€</span></div></div>
+        <div class="sitem"><div class="sl">Distanza</div><div class="sv">${km}<span class="su">km</span></div></div>
+        <div class="sitem"><div class="sl">Autonomia GPL</div><div class="sv c-gpl">${autGpl.toFixed(0)}<span class="su">km</span></div></div>
+        <div class="sitem"><div class="sl">Soste GPL</div><div class="sv">${soste > 0 ? soste : '—'}<span class="su">${soste > 0 ? 'sosta/e' : 'nessuna'}</span></div></div>
+      </div>
+      <div class="hint" style="margin-top:12px;padding:10px;background:rgba(0,0,0,.2);border-radius:8px">
+        💡 Risparmio vs. benzina pura: <strong style="color:var(--accent-green)">€${((km/100*benzCons*bPrez) - costoTotale).toFixed(2)}</strong> su questo percorso
+      </div>
+    </div>`;
+  setTimeout(() => document.getElementById('res-trip').scrollIntoView({behavior:'smooth',block:'start'}), 150);
+}
+
+// ============================================================
+// CAR SEARCH via Claude AI
+// ============================================================
+async function searchCar() {
+  const model = document.getElementById('car-model').value.trim();
+  if (!model) return;
+  document.getElementById('car-loading').className = 'car-loading visible';
+  document.getElementById('car-result').className = 'car-result';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        messages: [{
+          role: 'user',
+          content: `Dammi i dati tecnici di consumo per: "${model}". 
+Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
+{
+  "nome": "nome vettura ufficiale",
+  "gpl_l100": numero (consumo ciclo misto in L/100km su GPL, 0 se non bifuel),
+  "benz_l100": numero (consumo ciclo misto in L/100km su benzina),
+  "gpl_percentuale": numero (percentuale tipica di utilizzo GPL in ciclo misto per bifuel, es. 85),
+  "note": "breve nota tecnica in italiano max 100 caratteri",
+  "trovato": true/false
+}`
+        }]
+      })
+    });
+    const data = await resp.json();
+    let text = data.content?.find(b => b.type === 'text')?.text || '{}';
+    text = text.replace(/```json|```/g, '').trim();
+    const car = JSON.parse(text);
+    carData = car;
+
+    document.getElementById('car-loading').className = 'car-loading';
+    if (car.trovato) {
+      document.getElementById('car-result-name').textContent = car.nome;
+      document.getElementById('cr-gpl-cons').textContent = car.gpl_l100 > 0 ? car.gpl_l100.toFixed(1) : 'N/D';
+      document.getElementById('cr-benz-cons').textContent = car.benz_l100.toFixed(1);
+      document.getElementById('cr-gpl-pct').textContent = car.gpl_l100 > 0 ? car.gpl_percentuale + '%' : '—';
+      document.getElementById('cr-note').textContent = car.note;
+      document.getElementById('car-result').className = 'car-result visible';
+      // Auto-fill trip planner
+      if (car.gpl_l100 > 0) {
+        document.getElementById('trip-gpl-cons').value = car.gpl_l100.toFixed(1);
+        document.getElementById('trip-gpl-pct').value = car.gpl_percentuale;
+      }
+    } else {
+      document.getElementById('car-result-name').textContent = 'Vettura non trovata';
+      document.getElementById('cr-note').textContent = 'Inserisci manualmente i consumi nei campi del pianificatore.';
+      document.getElementById('car-result').className = 'car-result visible';
+    }
+  } catch(e) {
+    document.getElementById('car-loading').className = 'car-loading';
+    document.getElementById('car-result-name').textContent = '⚠️ Errore ricerca';
+    document.getElementById('cr-note').textContent = 'Inserisci i consumi manualmente.';
+    document.getElementById('car-result').className = 'car-result visible';
+  }
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function saveEntry(fuel, litri, prezzo, importo, kmPerc, cons) {
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('it-IT', {day:'2-digit',month:'2-digit',year:'numeric'}),
+    fuel,
+    litri: parseFloat(litri),
+    prezzo: parseFloat(prezzo),
+    importo: parseFloat(importo),
+    kmPerc: parseFloat(kmPerc),
+    cons: parseFloat(cons)
+  };
+  history.unshift(entry);
+  localStorage.setItem('ft_history', JSON.stringify(history));
+  if (driveConnected) syncDrive();
+  showToast('✅ Salvato nello storico');
+}
+
+function deleteEntry(id) {
+  history = history.filter(e => e.id !== id);
+  localStorage.setItem('ft_history', JSON.stringify(history));
+  if (driveConnected) syncDrive();
+  renderHistory();
+}
+
+function clearAll() {
+  if (!confirm('Svuotare tutto lo storico?')) return;
+  history = [];
+  localStorage.setItem('ft_history', JSON.stringify(history));
+  if (driveConnected) syncDrive();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('hist-list');
+  const count = document.getElementById('hist-count');
+  count.textContent = history.length + (history.length === 1 ? ' rifornimento' : ' rifornimenti');
+
+  if (history.length === 0) {
+    list.innerHTML = `<div class="hist-empty"><div class="eico">📋</div><p>Nessun rifornimento salvato ancora.<br>Calcola un rifornimento e premi "Salva".</p></div>`;
+    return;
+  }
+  list.innerHTML = history.map(e => `
+    <div class="hist-item" id="hitem-${e.id}">
+      <div class="hist-dot ${e.fuel}"></div>
+      <div class="hist-info">
+        <div id="hdate-display-${e.id}" class="date-edit-wrap">
+          <button class="hist-date-btn" onclick="toggleDateEdit(${e.id})" title="Modifica data">✏️ ${e.date}</button>
+          <span style="font-size:10px;color:var(--text-dim);letter-spacing:1px">${e.fuel.toUpperCase()}</span>
+        </div>
+        <div id="hdate-edit-${e.id}" class="date-edit-wrap" style="display:none">
+          <input class="date-input" type="date" id="hdate-input-${e.id}" value="${italianToISO(e.date)}">
+          <button class="date-save-btn" onclick="saveDateEdit(${e.id})">✓</button>
+          <button class="date-cancel-btn" onclick="toggleDateEdit(${e.id})">✕</button>
+        </div>
+        <div class="hist-main">${e.litri.toFixed(1)} L · ${e.prezzo.toFixed(3)} €/L</div>
+        <div class="hist-sub">${e.cons > 0 ? e.cons + ' L/100km' : 'KM non inseriti'} ${e.kmPerc > 0 ? '· ' + e.kmPerc + ' km' : ''}</div>
+      </div>
+      <div class="hist-cost">${e.importo.toFixed(2)} €</div>
+      <button class="hist-del" onclick="deleteEntry(${e.id})">✕</button>
+    </div>`).join('');
+}
+
+function toggleDateEdit(id) {
+  const disp = document.getElementById(`hdate-display-${id}`);
+  const edit = document.getElementById(`hdate-edit-${id}`);
+  const isEditing = edit.style.display !== 'none';
+  disp.style.display = isEditing ? '' : 'none';
+  edit.style.display = isEditing ? 'none' : '';
+  if (!isEditing) document.getElementById(`hdate-input-${id}`).focus();
+}
+
+function saveDateEdit(id) {
+  const input = document.getElementById(`hdate-input-${id}`);
+  const val = input.value; // YYYY-MM-DD
+  if (!val) return;
+  const [y, m, d] = val.split('-');
+  const newDate = `${d}/${m}/${y}`;
+  const entry = history.find(e => e.id === id);
+  if (entry) {
+    entry.date = newDate;
+    localStorage.setItem('ft_history', JSON.stringify(history));
+    if (driveConnected) syncDrive();
+    renderHistory();
+    showToast('📅 Data aggiornata');
+  }
+}
+
+function italianToISO(dateStr) {
+  // dd/mm/yyyy → yyyy-mm-dd
+  if (!dateStr) return '';
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return '';
+  return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
+// ============================================================
+// GOOGLE DRIVE
+// ============================================================
+function toggleDrive() {
+  if (driveConnected) {
+    driveConnected = false;
+    driveToken = null;
+    document.getElementById('drive-btn').className = 'drive-btn';
+    document.getElementById('drive-btn').textContent = '☁ Drive';
+    document.getElementById('drive-status').className = 'drive-status';
+    showToast('Drive disconnesso');
+  } else {
+    connectDrive();
+  }
+}
+
+function connectDrive() {
+  const popup = window.open(
+    `https://accounts.google.com/o/oauth2/v2/auth?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(location.href.split('?')[0])}&response_type=token&scope=${encodeURIComponent(SCOPES)}&prompt=select_account`,
+    'driveauth', 'width=500,height=600'
+  );
+  const timer = setInterval(() => {
+    try {
+      const url = popup.location.href;
+      if (url.includes('access_token')) {
+        popup.close();
+        clearInterval(timer);
+        const params = new URLSearchParams(url.split('#')[1]);
+        driveToken = params.get('access_token');
+        driveConnected = true;
+        document.getElementById('drive-btn').className = 'drive-btn connected';
+        document.getElementById('drive-btn').textContent = '✓ Drive';
+        document.getElementById('drive-status').className = 'drive-status visible';
+        document.getElementById('ds-label').textContent = 'Google Drive connesso';
+        document.getElementById('ds-sub').textContent = 'Storico sincronizzato automaticamente';
+        loadFromDrive();
+        showToast('☁ Drive connesso!');
+      }
+    } catch(e) {}
+    if (popup.closed) clearInterval(timer);
+  }, 500);
+}
+
+async function syncDrive() {
+  if (!driveToken) return;
+  const content = JSON.stringify(history);
+  if (driveFileId) {
+    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+      body: content
+    });
+  } else {
+    const meta = await fetch('https://www.googleapis.com/drive/v3/files', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: DRIVE_FILE, mimeType: 'application/json' })
+    });
+    const mj = await meta.json();
+    driveFileId = mj.id;
+    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+      body: content
+    });
+  }
+}
+
+async function loadFromDrive() {
+  if (!driveToken) return;
+  try {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FILE}'&spaces=drive`, {
+      headers: { 'Authorization': `Bearer ${driveToken}` }
+    });
+    const j = await r.json();
+    if (j.files && j.files.length > 0) {
+      driveFileId = j.files[0].id;
+      const fr = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+        headers: { 'Authorization': `Bearer ${driveToken}` }
+      });
+      const data = await fr.json();
+      if (Array.isArray(data) && data.length >= history.length) {
+        history = data;
+        localStorage.setItem('ft_history', JSON.stringify(history));
+        renderHistory();
+        showToast('☁ Storico caricato da Drive');
+      }
+    }
+  } catch(e) { console.log('Drive load error', e); }
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function showErr(id, msg) {
+  document.getElementById(id).innerHTML = `<div class="err-box">⚠️ ${msg}</div>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+function resetPanel(fuel) {
+  const isGpl = fuel === 'gpl';
+  const p = isGpl ? 'g' : 'b';
+  document.getElementById(`${isGpl?'gpl':'b'}-km-att`).value = '';
+  document.getElementById(`${isGpl?'gpl':'b'}-km-perc`).value = '';
+  document.getElementById(`${p}-litri`).value = '20.0';
+  document.getElementById(`${p}-prez`).value = isGpl ? '0.720' : '1.799';
+  document.getElementById(`${p}-imp`).value = isGpl ? '14.00' : '30.00';
+  document.getElementById(isGpl ? 'res-gpl' : 'res-benz').innerHTML = '';
+  updateRem(fuel);
+}
+
+function resetTrip() {
+  document.getElementById('trip-from').value = '';
+  document.getElementById('trip-to').value = '';
+  document.getElementById('trip-km').value = '100';
+  document.getElementById('trip-gpl-cons').value = '7.5';
+  document.getElementById('trip-gpl-pct').value = '85';
+  document.getElementById('res-trip').innerHTML = '';
+}
+
+// Init
+updateRem('gpl');
+updateRem('benz');
+renderHistory();
+// Auto-carica dati Toyota Aygo 2018 al primo avvio
+window.addEventListener('load', () => {
+  setTimeout(() => searchCar(), 800);
+  document.getElementById('trip-from').value = 'Pistoia';
+});
+</script>
+</body>
+</html>
